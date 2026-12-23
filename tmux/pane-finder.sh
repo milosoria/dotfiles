@@ -25,7 +25,7 @@ rows() {
       return exists $n{$c} ? "\e[$n{$c}m" : "";
     }
     my ($acc, $acc2, $dim, $off) = (ansi($ENV{ACCENT}), ansi($ENV{ACCENT2}), "\e[90m", "\e[0m");
-    my %dot = (wait => "\e[31m●", busy => "\e[32m●", idle => "\e[33m●");
+    my %dot = (wait => "\e[31m■", busy => "\e[32m◐", idle => "\e[33m○");
 
     # de claude va una sola entrada por ventana: la sesión principal (pane de menor índice),
     # como en la barra. Los subagentes que corren en los otros panes no aparecen

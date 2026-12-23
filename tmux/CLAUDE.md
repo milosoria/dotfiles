@@ -2,19 +2,27 @@
 
 ## Barra
 
-Una fila de tabs con todas las ventanas y gitmux a la derecha. Va en `status 3`: la del medio
-es el `status-format[0]` default de tmux, copiado a `[1]`, y la de arriba y la de abajo van
-vacías con el fondo de la barra, para que la píldora no toque los bordes (tmux no tiene
-margen de media fila). Antes eran 2 filas (repos/servers arriba, Claude abajo) con numeración por fila; se
-sacó porque ya solo se usan tabs con agentes. El número es `#I` y `prefix + N`/`n`/`p` son los
-de tmux, escritos explícitos en `tmux.conf` para que un `prefix + r` deshaga la versión vieja.
+Una fila con todas las ventanas (`status on`; `status-format[0]` es el default de tmux, solo con
+marcadores de overflow `‹ ›` apagados). Antes eran 2 filas (repos/servers y Claude) con
+numeración por fila; se sacó porque ya solo se usan tabs con agentes. El número es `#I` y
+`prefix + N`/`n`/`p` son los de tmux, escritos explícitos para que un `prefix + r` deshaga la
+versión vieja. Probado y descartado: filas vacías arriba y abajo como margen (tmux solo tiene
+líneas enteras y se ve pesado).
 
-Estilo al estilo de Rex: las inactivas son solo texto, sin fondo (número y carpeta en
-`@tab-muted`, nombre en `@tab-fg`), y la actual es una píldora rellena de `@accent` con texto
-oscuro `@tab-active-fg` (bordes powerline `@pill-l`/`@pill-r`, escritos como `"\ue0b6"`). En
-la actual el punto de Claude va oscuro porque sobre el acento los colores de estado no se leen.
-Las inactivas ponen un espacio donde la actual pone cada borde, así las tabs no saltan al
-cambiar. La barra tiene fondo sólido (`status-style` en cada tema): kitty aplica opacidad y
+Nombres completos en una fila: si no caben, tmux esconde las de los lados tras `‹ ›` y la
+activa siempre queda a la vista. Probado y descartado: cortar los nombres de las inactivas al
+espacio disponible (con 10 tabs quedan ~9 caracteres y no se distingue cuál es cuál).
+`status-right` llama a gitmux, que hoy no está instalado, así que queda vacío.
+
+Estilo al estilo de Rex: las inactivas son solo texto (número en `@tab-muted`, nombre en
+`@tab-fg`), y la actual es un bloque rectangular con fondo `@accent` y texto
+oscuro `@tab-active-fg` (antes era una píldora con bordes powerline; se sacó). En
+la actual el punto de Claude va oscuro porque sobre el acento los colores de estado no se leen,
+pero conserva la forma (○ te toca, spinner trabajando, ■ pide permiso), y el número va sin negrita (`dim` sobre el acento casi no se ve).
+Entre todas las tabs va `│` (`@tab-sep`, por `window-status-separator`). Cada tab lleva un
+espacio por fuera y otro por dentro (en la actual, con fondo `@accent`), así
+todas ocupan lo mismo y no saltan al cambiar. Probado y descartado: esconder el separador
+junto a la activa con `next_window_active`, que no es confiable al dibujar la barra. La barra tiene fondo sólido (`status-style` en cada tema): kitty aplica opacidad y
 blur solo al fondo default y dibuja opaco cualquier otro, así que la barra queda como una
 franja plana separada de la zona translúcida. Por eso los `bg=default` de los formatos son el
 fondo de la barra, no transparencia. Los `@tab-*` los define cada tema en `themes/`. Ojo: dentro
@@ -48,14 +56,14 @@ El hook `SessionEnd` de `~/.claude/settings.json` los limpia y devuelve `automat
 
 ## Marca de estado
 
-`claude-window-state.sh` pinta un punto antes del nombre con el estado de la sesión de Claude
+`claude-window-state.sh` pinta una marca antes del nombre con el estado de la sesión de Claude
 Code que corre en la ventana:
 
 | Punto | Estado | Lo pone |
 |-------|--------|---------|
-| verde | trabajando | `UserPromptSubmit`, `PostToolUse` |
-| amarillo | terminó, te toca a vos | `Stop`, `SessionStart` |
-| rojo | pide autorización | `PermissionRequest`, `Notification` de tipo permiso |
+| spinner verde animado (`◐◓◑◒`) | trabajando | `UserPromptSubmit`, `PostToolUse` |
+| amarillo hueco (○) | terminó, te toca a vos | `Stop`, `SessionStart` |
+| `■` rojo (stop) | pide autorización | `PermissionRequest`, `Notification` de tipo permiso |
 
 `Notification` cubre tanto "necesito permiso" como "hace rato que no escribís", así que el
 script mira `notification_type` del payload (`permission_prompt` y `worker_permission_prompt`
@@ -71,6 +79,15 @@ pane no está a la vista, que es justo cuando el aviso sirve.
 El canal nativo de Claude Code va apagado (`preferredNotifChannel: notifications_disabled` en
 `claude/settings.json`): mandaba un "Claude is waiting for your input" genérico, sin la tab. Los
 hooks `Notification` corren igual con el canal apagado.
+
+### Spinner
+
+`claude-spinner.sh` anima la marca de las ventanas trabajando: avanza el cuadro en `@spin`
+(`◐◓◑◒`, cada 0.15s; el braille era muy fino) y hace `refresh-client -S`, porque la barra solo se repinta cada
+`status-interval`. Solo anima mientras alguna ventana está en `busy`; si no, revisa una vez por
+segundo sin repintar. Medido: ~0.4% de CPU el script mientras anima. Un solo spinner por
+servidor (`@claude-spinner` con su PID, como el watcher); lo arranca `tmux.conf` y lo revive
+`client-attached`.
 
 ### Respaldo para las sesiones que no cargaron los hooks
 
@@ -95,7 +112,7 @@ Claude al cambiar de estado, y `SessionEnd` la borra. Si queda huérfana (sesió
 
 Estado: opción de pane `@claude-state`, agregada en `@claude-alert` de la ventana (`wait` gana
 a `idle`, `idle` a `busy`). El punto lo dibuja `@claude-mark`, que `window-status-format`
-expande con `#{E:}`. Amarillo es además el default de una ventana de claude sin estado; la
+expande con `#{E:}`. Amarillo hueco es además el default de una ventana de claude sin estado; la
 señal de "esto es claude" es `@claude-name`, que pone `claude-window-name.sh` y borra
 `SessionEnd`.
 

@@ -36,13 +36,25 @@ for win in $(tmux list-panes -a -f "$stale" -F '#{window_id}' 2>/dev/null | sort
     continue
   fi
 
-  # kebab-case ascii, máx 24 chars, sin guiones colgando
+  # minúsculas ascii en palabras separadas por espacio, máx 24 chars cortando en palabra
+  # completa, y sin palabras de relleno al final ("revision obligatoria", no "revision-obligatoria-de")
   name=$(printf '%s' "${title#✳ }" \
     | sed 's/[áàäâÁÀÄÂ]/a/g; s/[éèëêÉÈËÊ]/e/g; s/[íìïîÍÌÏÎ]/i/g; s/[óòöôÓÒÖÔ]/o/g; s/[úùüûÚÙÜÛ]/u/g; s/[ñÑ]/n/g' \
     | tr '[:upper:]' '[:lower:]' \
-    | tr -cs 'a-z0-9' '-' \
-    | cut -c1-24 \
-    | sed 's/^-*//; s/-*$//')
+    | tr -cs 'a-z0-9' ' ' \
+    | awk -v max=24 '{
+        out = ""
+        for (i = 1; i <= NF; i++) {
+          cand = out == "" ? $i : out " " $i
+          if (length(cand) > max) break
+          out = cand
+        }
+        if (out == "") out = substr($1, 1, max)   # una sola palabra más larga que max
+        n = split(out, w, " ")
+        while (n > 1 && w[n] ~ /^(de|del|la|las|el|los|y|e|o|a|en|con|sin|para|por|al|un|una|que|the|of|and|to|for|in|on|with)$/) n--
+        out = w[1]; for (i = 2; i <= n; i++) out = out " " w[i]
+        print out
+      }')
   [ -z "$name" ] && continue
 
   if [ "$name" != "$wname" ]; then
