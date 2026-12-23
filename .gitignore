@@ -51,6 +51,9 @@ claude/plugins/cache/
 claude/plugins/marketplaces/
 claude/plugins/install-counts-cache.json
 claude/skills/synced/
+claude/skills/.trash/
+# trae IDs internos de Notion y este repo es público
+claude/skills/acta/
 # estas son symlinks al store externo ~/.agents, no viajan con el repo
 claude/skills/find-skills
 claude/skills/improve-codebase-architecture
@@ -73,3 +76,6 @@ theme/current
 kitty/current-theme.conf
 tmux/current-theme.conf
 .gitnexus
+# extensiones compiladas y caché de raycast
+raycast/extensions/
+raycast/node-compile-cache/
