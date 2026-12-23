@@ -8,8 +8,8 @@
 # Un solo spinner por servidor: el dueño anota su PID en @claude-spinner (mismo patrón que el
 # watcher de claude-window-state.sh). Lo arranca tmux.conf y lo revive el hook client-attached.
 
-frames=(◐ ◓ ◑ ◒)
-TICK=0.15      # segundos por cuadro
+frames=(⣾ ⣽ ⣻ ⢿ ⡿ ⣟ ⣯ ⣷)
+TICK=0.12      # segundos por cuadro
 CHECK_EVERY=8  # cuadros entre revisiones de dueño y de ventanas trabajando
 
 old=$(tmux show -gqv @claude-spinner 2>/dev/null)
