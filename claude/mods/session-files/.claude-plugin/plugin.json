@@ -1,1 +1,1 @@
-{ "name": "session-files", "version": "0.1.0", "description": "Animated file tree of the files this session modifies, in a side pane", "types": "./types/index.d.ts" }
+{ "name": "session-files", "version": "0.2.0", "description": "Bash command cards with shell highlighting in the transcript" }
