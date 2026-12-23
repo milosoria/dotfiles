@@ -61,7 +61,7 @@ Code que corre en la ventana:
 
 | Punto | Estado | Lo pone |
 |-------|--------|---------|
-| spinner verde animado (`⣾⣽⣻…`) | trabajando | `UserPromptSubmit`, `PostToolUse` |
+| spinner verde animado (`⠋⠙⠹…`) | trabajando | `UserPromptSubmit`, `PostToolUse` |
 | amarillo hueco (○) | terminó, te toca a vos | `Stop`, `SessionStart` |
 | `■` rojo (stop) | pide autorización | `PermissionRequest`, `Notification` de tipo permiso |
 
@@ -83,7 +83,7 @@ hooks `Notification` corren igual con el canal apagado.
 ### Spinner
 
 `claude-spinner.sh` anima la marca de las ventanas trabajando: avanza el cuadro en `@spin`
-(braille denso `⣾⣽⣻⢿⡿⣟⣯⣷`, cada 0.12s: el braille fino `⠋⠙⠹` casi no se veía y `◐◓◑◒` no gustó) y hace `refresh-client -S`, porque la barra solo se repinta cada
+(braille `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`, cada 0.12s. Probados y descartados: `◐◓◑◒` y el braille denso `⣾⣽⣻`, más alto) y hace `refresh-client -S`, porque la barra solo se repinta cada
 `status-interval`. Solo anima mientras alguna ventana está en `busy`; si no, revisa una vez por
 segundo sin repintar. Medido: ~0.4% de CPU el script mientras anima. Un solo spinner por
 servidor (`@claude-spinner` con su PID, como el watcher); lo arranca `tmux.conf` y lo revive
