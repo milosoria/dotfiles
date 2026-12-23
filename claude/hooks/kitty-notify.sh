@@ -7,7 +7,7 @@
 #   Stop               terminó y te toca a vos
 #   Notification       solo lo que no cubren los anteriores (formularios MCP, teammates)
 #
-# El título lleva la tab de tmux tal como la pinta el status bar (#{E:@row-idx} #W), para
+# El título lleva la tab de tmux tal como la pinta el status bar (#{window_index} #W), para
 # saber cuál mirar.
 #
 # No se puede imprimir el escape code a stdout: Claude Code captura la salida de los hooks.
@@ -49,7 +49,7 @@ esac
 
 if [ -n "$TMUX_PANE" ]; then
   IFS=$'\t' read -r tab visible < <(tmux display -p -t "$TMUX_PANE" \
-    $'#{E:@row-idx} #W#{?automatic-rename, #{b:pane_current_path},}\t#{&&:#{session_attached},#{&&:#{window_active},#{pane_active}}}' 2>/dev/null)
+    $'#{window_index} #W#{?automatic-rename, #{b:pane_current_path},}\t#{&&:#{session_attached},#{&&:#{window_active},#{pane_active}}}' 2>/dev/null)
 fi
 [ -z "$tab" ] && tab=$(basename "$(field .cwd)") visible=1
 

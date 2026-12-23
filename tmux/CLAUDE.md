@@ -1,33 +1,29 @@
 # tmux
 
-## Barra de 2 líneas
+## Barra
 
-`status 2`: arriba los repos/servers con gitmux (parte desde el borde, `status-left` vacío),
-abajo las sesiones de Claude con el ícono 󰚩. Cada línea es el `status-format` default de tmux
-con el loop `#{W:}` filtrado por `@is-claude` (`@claude-alert` o `@claude-name` puestos), así
-que el clic, el foco y los `window-status-*-format` siguen funcionando igual. Ojo: dentro de un
-`#{?}` no puede haber comas sueltas (`#[fg=x,bold]`), por eso los formatos de ventana entran
-por `#{T:}`.
+Una fila de tabs con todas las ventanas y gitmux a la derecha. Va en `status 3`: la del medio
+es el `status-format[0]` default de tmux, copiado a `[1]`, y la de arriba y la de abajo van
+vacías con el fondo de la barra, para que la píldora no toque los bordes (tmux no tiene
+margen de media fila). Antes eran 2 filas (repos/servers arriba, Claude abajo) con numeración por fila; se
+sacó porque ya solo se usan tabs con agentes. El número es `#I` y `prefix + N`/`n`/`p` son los
+de tmux, escritos explícitos en `tmux.conf` para que un `prefix + r` deshaga la versión vieja.
 
-Las tabs son píldoras: bordes powerline redondeados (`@pill-l`/`@pill-r`, escritos como
-`"\ue0b6"` para no depender de pegar el glifo) con fondo `@tab-bg`, y la actual rellena de
-`@accent`. Los `@tab-*` los define cada tema en `themes/`. No hay separación vertical entre
-filas: tmux trabaja por líneas enteras y una vacía al medio era demasiado.
-
-## Numeración por fila
-
-Cada fila numera sus tabs desde 1 (`@row-idx`, no `#I`). `prefix + N` va a la tab N de la fila
-en la que estás (`@row-goto` vía `run -C`) y `prefix + n/p` ciclan dentro de esa fila, dando la
-vuelta en los extremos (`@row-next`/`@row-prev`). Para cambiar de fila está el buscador. El
-número es cuántas ventanas de la misma fila tienen índice <= al suyo: un `#{W:}` anidado no ve
-la ventana de afuera, así que su fila e índice se inyectan en la plantilla con `s/ROW/` y
-`s/IDX/` antes de expandirla con `E:`. Ojo: `<=` compara strings (`10 <= 2`), por eso va
-`e|<=`. El buscador y el título de las notificaciones de kitty usan el mismo número.
+Estilo al estilo de Rex: las inactivas son solo texto, sin fondo (número y carpeta en
+`@tab-muted`, nombre en `@tab-fg`), y la actual es una píldora rellena de `@accent` con texto
+oscuro `@tab-active-fg` (bordes powerline `@pill-l`/`@pill-r`, escritos como `"\ue0b6"`). En
+la actual el punto de Claude va oscuro porque sobre el acento los colores de estado no se leen.
+Las inactivas ponen un espacio donde la actual pone cada borde, así las tabs no saltan al
+cambiar. La barra tiene fondo sólido (`status-style` en cada tema): kitty aplica opacidad y
+blur solo al fondo default y dibuja opaco cualquier otro, así que la barra queda como una
+franja plana separada de la zona translúcida. Por eso los `bg=default` de los formatos son el
+fondo de la barra, no transparencia. Los `@tab-*` los define cada tema en `themes/`. Ojo: dentro
+de un `#{?}` no puede haber comas sueltas (`#[fg=x,bold]`): ahí va un `#[...]` por atributo.
 
 ## Buscador de panes (`prefix + f`)
 
-`pane-finder.sh` en un `display-popup` sin borde (el borde lo dibuja fzf), sin preview. Mismo
-orden que la barra: repos/servers y después Claude con su punto de estado y el nombre del tab.
+`pane-finder.sh` en un `display-popup` sin borde (el borde lo dibuja fzf), sin preview. Primero
+repos/servers y después Claude con su punto de estado y el nombre del tab.
 De Claude va solo la sesión principal de cada ventana (pane de menor índice, la misma regla del
 namer), no los subagentes. Si el título de la sesión no es el nombre del tab (rename a mano, o
 un título que cambió después), va en una columna gris aparte, y también se puede buscar por él. Alinea columnas en perl porque `printf` de awk cuenta bytes y los
@@ -69,7 +65,7 @@ van a rojo, `idle_prompt` y `agent_completed` a amarillo) en vez de tratarlos ig
 
 Los mismos eventos (`PermissionRequest`, `Stop`, `Notification`) disparan además
 `~/.claude/hooks/kitty-notify.sh`, que avisa con una notificación de kitty titulada con la tab
-(`#{E:@row-idx} #W`). Necesita `allow-passthrough all`: con `on` tmux descarta el escape si el
+(`#{window_index} #W`). Necesita `allow-passthrough all`: con `on` tmux descarta el escape si el
 pane no está a la vista, que es justo cuando el aviso sirve.
 
 El canal nativo de Claude Code va apagado (`preferredNotifChannel: notifications_disabled` en
