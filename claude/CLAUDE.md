@@ -2,7 +2,7 @@
 
 ## Tone
 - Be concise and simple when explaining what you're doing and your conclusions, avoid being verbose,
-simplicity and precision is much appreciated. NEVER USE EM DASHES.
+simplicity and precision is much appreciated. Don't use em dashes; use commas, colons or parentheses instead.
 
 ## PRs
 
@@ -54,11 +54,11 @@ Grep on a common method name is noise; LSP is exact.
 
 **Stage 2 alternatives (no language server for that language, or cross-cutting questions):**
 3. **claude-mem `smart-explore`** *(if claude-mem installed)*: structural/AST queries without reading full files.
-4. **GitNexus** *(if installed)*: `npx gitnexus` for semantic "how does this work" questions. Within-repo code graph, 100% local.
-5. **contracts-impact** *(if installed)*: cross-service HTTP routes and pub/sub topics, which no single-repo LSP can see.
+4. **GitNexus MCP** (`mcp__gitnexus__*`, connected; indexes refreshed daily) for repos under `~/macal/`: prefer it over grep+Read chains for "how does X work / where is this flow" (`query`), a symbol's callers/callees/flows (`context`), and "what breaks if I change X" (`impact`, `detect_changes` before a PR). Pass `repo` (see `list_repos`). Verify key claims by reading the code it points to.
+5. **contracts-impact** CLI: cross-service HTTP routes and pub/sub topics, which no single-repo tool can see. Run `contracts-impact endpoint "<METHOD> <path>"` / `topic <name>` before changing an endpoint, topic payload or service client (a hook reminds you).
 6. **claude-mem `mem-search`** *(if claude-mem installed)*: "did we solve this in a past session?" across prior conversations.
 
-Do NOT use built-in WebSearch or WebFetch for library docs — use the `context7` plugin instead (if installed).
+Do NOT use built-in WebSearch or WebFetch for library docs: use the `context7` plugin instead (if installed).
 <!-- /macal-toolkit:search-preferences -->
 
 <!-- macal-toolkit:python-standards -->
@@ -90,36 +90,29 @@ When working with Python projects:
 - Any task with 3+ distinct steps
 
 ### 1. Plan Mode Default
-- Enter plan mode for ANY non-trivial task (3+ steps or architectural decisions)
-- If something goes sideways, STOP and re-plan immediately
-- Use plan mode for verification steps, not just building
-- Write detailed specs upfront to reduce ambiguity
+- Use plan mode for architectural decisions or changes whose approach is unclear; routine multi-step work does not need it.
+- If something goes sideways, stop and re-plan.
 
-### 2. Subagent Strategy
-- Use subagents liberally to keep main context window clean
-- Offload research, exploration, and parallel analysis to subagents
-- For complex problems, throw more compute at it via subagents
-- One task per subagent for focused execution
+### 2. Delegating to subagents
+Subagents multiply cost and time: each one re-establishes context, re-explores, and reports back, and you then re-read its report. Delegate rarely and only when the payoff clearly exceeds that overhead.
 
-### 3. Self-Improvement Loop
-- After ANY correction from the user: update tasks/lessons.md with the pattern
-- Write rules for yourself that prevent the same mistake
-- Ruthlessly iterate on these lessons until mistake rate drops
-- Review lessons at session start for relevant project
+Do use subagents for large tasks that are genuinely independent and parallelizable, such as wide multi-file investigations.
+
+Do not use subagents for work you could finish yourself in a handful of tool calls, or for review, verification, or double-checking your work; verification belongs in your main loop.
+
+If the task can be completed with one subagent, use one. Brief it precisely the first time, commit to the delegation, and don't redo its work. Launch independent agents in a single message so they run concurrently.
+
+### 3. Lessons
+- When a correction reveals a preference or mistake likely to recur across sessions, add it to tasks/lessons.md as a general rule with its reason. Skip one-off slips.
+- When adding a lesson, remove or merge ones that are outdated or duplicated.
+- Read the relevant project's lessons at session start.
 
 ### 4. Verification Before Done
 - Never mark a task complete without proving it works
 - Diff behavior between main and your changes when relevant
-- Ask yourself: "Would a staff engineer approve this?"
 - Run tests, check logs, demonstrate correctness
 
-### 5. Demand Elegance (Balanced)
-- For non-trivial changes: pause and ask "is there a more elegant way?"
-- If a fix feels hacky: "Knowing everything I know now, implement the elegant solution"
-- Skip this for simple, obvious fixes -- don't over-engineer
-- Challenge your own work before presenting it
-
-### 6. Autonomous Bug Fixing
+### 5. Autonomous Bug Fixing
 - When given a bug report: just fix it. Don't ask for hand-holding
 - Point at logs, errors, failing tests -- then resolve them
 - Zero context switching required from the user
@@ -128,7 +121,7 @@ When working with Python projects:
 ## Task Management
 
 1. Plan First: Write plan to tasks/todo.md with checkable items
-2. Verify Plan: Check in before starting implementation
+2. Verify Plan: When you used plan mode, get approval before implementing; routine, reversible work proceeds without asking. Always confirm before destructive, irreversible or outward-facing actions (push, deploy, production writes).
 3. Track Progress: Mark items complete as you go
 4. Explain Changes: High-level summary at each step
 5. Document Results: Add review section to tasks/todo.md
@@ -137,7 +130,7 @@ When working with Python projects:
 ## Core Principles
 
 - Simplicity First: Make every change as simple as possible. Impact minimal code.
-- No Laziness: Find root causes. No temporary fixes. Senior developer standards.
+- Root causes: Fix the underlying cause, not the symptom. No temporary fixes.
 - Minimal Impact: Only touch what's necessary. No side effects with new bugs.
 
 ## CLAUDE.md Self-Maintenance
@@ -145,4 +138,4 @@ When working with Python projects:
 When completing a session that changes project structure, conventions, dependencies, or tooling:
 1. Update the relevant CLAUDE.md file(s) to reflect those changes before finishing
 2. Remove entries that reference files, paths, or patterns that no longer exist
-3. Keep instructions concise — if a section is no longer relevant, delete it
+3. Keep instructions concise: if a section is no longer relevant, delete it

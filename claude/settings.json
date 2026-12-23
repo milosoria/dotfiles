@@ -52,13 +52,6 @@
     "tdd": "off",
     "to-issues": "off",
     "to-prd": "off",
-    "gitnexus-cli": "off",
-    "gitnexus-debugging": "off",
-    "gitnexus-exploring": "off",
-    "gitnexus-guide": "off",
-    "gitnexus-impact-analysis": "off",
-    "gitnexus-pr-review": "off",
-    "gitnexus-refactoring": "off",
     "grill-me": "off"
   },
   "hooks": {
@@ -81,6 +74,16 @@
             "command": "node \"$HOME/.claude/hooks/gitnexus/gitnexus-hook.cjs\"",
             "timeout": 10,
             "statusMessage": "Enriching with GitNexus graph context..."
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.claude/hooks/contracts-impact-reminder.py\"",
+            "timeout": 5
           }
         ]
       }
@@ -251,6 +254,12 @@
         "source": "github",
         "repo": "Leonxlnx/taste-skill"
       }
+    },
+    "mixpanel": {
+      "source": {
+        "source": "github",
+        "repo": "mixpanel/ai-plugins"
+      }
     }
   },
   "language": "Español",
@@ -275,6 +284,7 @@
   "editorMode": "vim",
   "verbose": false,
   "preferredNotifChannel": "kitty",
+  "autoCompactEnabled": true,
   "switchModelsOnFlag": false,
   "teammateMode": "tmux",
   "agentPushNotifEnabled": true,
