@@ -5,6 +5,7 @@ plugins=(zsh-vi-mode git dircycle zsh-autosuggestions zsh-syntax-highlighting zs
 
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
+ZSH_DISABLE_COMPFIX=true   # salta compaudit (revisión de permisos de completions) en cada shell
 source $ZSH/oh-my-zsh.sh
 zstyle ':omz:update' mode auto # update automatically without asking
 
@@ -34,7 +35,7 @@ export PATH=$PATH:$ANDROID_HOME/platform-tools
 ## Add Go
 export GOPATH=$HOME/go
 export PATH=$PATH:$GOROOT/bin:$GOPATH/bin
-export PATH=$PATH:$(go env GOPATH)/bin 
+export PATH=$PATH:$GOPATH/bin   # GOPATH ya está arriba; `go env` costaba ~130ms por shell
 ## Dont use docker desktop tools
 export DOCKER_BUILDKIT=0
 export COMPOSE_DOCKER_CLI_BUILD=0
@@ -70,13 +71,13 @@ fi
 
 export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init - zsh)"
+eval "$(pyenv init - --no-rehash zsh)"   # sin rehash en cada shell (~400ms); pyenv rehash a mano tras instalar
 
 # The next line updates PATH for the Google Cloud SDK.
-if [ -f "$(brew --prefix)/share/google-cloud-sdk/path.zsh.inc" ]; then . "$(brew --prefix)/share/google-cloud-sdk/path.zsh.inc"; fi
+if [ -f "$HOMEBREW_PREFIX/share/google-cloud-sdk/path.zsh.inc" ]; then . "$HOMEBREW_PREFIX/share/google-cloud-sdk/path.zsh.inc"; fi
 
 # The next line enables shell command completion for gcloud.
-if [ -f "$(brew --prefix)/share/google-cloud-sdk/completion.zsh.inc" ]; then . "$(brew --prefix)/share/google-cloud-sdk/completion.zsh.inc"; fi
+if [ -f "$HOMEBREW_PREFIX/share/google-cloud-sdk/completion.zsh.inc" ]; then . "$HOMEBREW_PREFIX/share/google-cloud-sdk/completion.zsh.inc"; fi
 
 # pnpm
 export PNPM_HOME="$HOME/Library/pnpm"
