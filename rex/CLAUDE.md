@@ -28,8 +28,11 @@ ajustes de la app ni probar acciones que abren UI. Hay que pedirle al usuario qu
   - Para saltar se usa `client.tab.goto` por índice. `rex.session.focus_window` cambia la tab
     activa en el servidor, pero la app conectada no la sigue.
   - `rex.client.perform` no existe en las acciones del config.
-- ctrl+h/j/k/l: si el proceso de adelante es nvim, deja pasar la tecla (vim-tmux-navigator);
-  si no, mueve el foco entre panes.
+- ctrl+h/j/k/l: si el proceso de adelante es nvim, deja pasar la tecla; si no, mueve el foco
+  entre panes. En nvim lo atiende un atajo de `nvim/lua/config/keymaps.lua` (solo en Rex): mueve
+  entre splits y, en el borde, llama a `rex focus`. vim-tmux-navigator no sirve en Rex porque
+  solo habla con tmux, y el atajo va en keymaps.lua porque LazyVim pisa ctrl+h/j/k/l después
+  de cargar los plugins.
 
 ## Claude Code en Rex
 
@@ -39,6 +42,9 @@ ajustes de la app ni probar acciones que abren UI. Hay que pedirle al usuario qu
   entorno viejo: para tomarla hay que salir y relanzar desde un shell nuevo.
 - `rex skill setup` instaló `claude/skills/rex` y un hook `SessionStart` en
   `claude/settings.json`.
+- `show-file` (`claude/scripts/nvim-open.sh`): en Rex abre el visor con `rex split` a la derecha
+  del pane de Claude y lo reutiliza por su socket. Como Rex no tiene opciones por pane, el socket
+  y el id del bloque visor van en `/tmp/nvim-claude-rex-<id del pane de Claude>.{sock,block}`.
 - Notificaciones y estado de agentes: los da Rex solo (barra de actividad, `prefix + a`). Los
   hooks de tmux (`claude-window-state.sh`) no hacen nada fuera de tmux.
 - `.zshrc` solo hace auto-attach a tmux con `TERM=xterm-kitty`, así que en Rex no se abre tmux.

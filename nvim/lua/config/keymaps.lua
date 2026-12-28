@@ -66,3 +66,19 @@ map("n", "<leader>d", '"_d', opts)
 --Delete default LazyVim keymaps that conflict
 vim.keymap.del("n", "<leader>ft")
 vim.keymap.del("n", "<leader>fT")
+
+-- ctrl+h/j/k/l en Rex (sin tmux): mueve entre splits de nvim y, en el borde, al pane de Rex de
+-- al lado con `rex focus`. En tmux lo hace vim-tmux-navigator (plugins/tmux.lua). Va acá y no en
+-- el plugin porque LazyVim define su propio ctrl+h/j/k/l después de cargar los plugins y lo pisa.
+-- La otra mitad está en rex/init.lua: cuando nvim está adelante, Rex le deja pasar la tecla.
+if vim.env.TERM_PROGRAM == "rex" and vim.env.TMUX == nil then
+  for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
+    map("n", "<C-" .. key .. ">", function()
+      local win = vim.api.nvim_get_current_win()
+      vim.cmd("wincmd " .. key)
+      if vim.api.nvim_get_current_win() == win then
+        vim.system({ "rex", "focus", dir })
+      end
+    end, { desc = "Split o pane de Rex hacia " .. dir })
+  end
+end

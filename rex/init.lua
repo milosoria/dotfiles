@@ -189,5 +189,7 @@ rex.action{
     rex.client.queue("client.setting.terminal.advanced_fonts.ligatures", { value = false })
     -- íconos de tabs en gris: el de Claude en color (fondo naranjo) llama mucho la atención
     rex.client.queue("client.setting.interface.tabs.color", { value = "never" })
+    -- cerrar sin confirmación, como en tmux (session.undo_close reabre lo cerrado)
+    rex.client.queue("client.setting.interface.undo_close.confirm", { value = "never" })
   end,
 }
