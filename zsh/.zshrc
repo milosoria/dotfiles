@@ -69,6 +69,10 @@ if [ -z "$TMUX" ] && [ "$TERM" = "xterm-kitty" ]; then
   tmux attach || exec tmux new-session && exit;
 fi
 
+# Rex soporta imágenes en la terminal, pero Claude Code no lo reconoce y no muestra el preview
+# al pegar una imagen. Esta variable (no documentada, sacada del binario) lo fuerza
+[ "$TERM_PROGRAM" = "rex" ] && export CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1
+
 export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
 eval "$(pyenv init - --no-rehash zsh)"   # sin rehash en cada shell (~400ms); pyenv rehash a mano tras instalar

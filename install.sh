@@ -120,6 +120,7 @@ done
 log_info "Installing GUI applications..."
 
 CASK_APPS=(
+    "rex-app"
     "kitty"
     "visual-studio-code"
     "cursor"

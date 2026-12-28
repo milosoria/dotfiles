@@ -9,6 +9,7 @@
 !iterm2
 !ergodox
 !kitty
+!rex
 !zathura
 !custom_commands
 !sketchybar
@@ -21,6 +22,7 @@
 !iterm2/**
 !ergodox/**
 !kitty/**
+!rex/**
 !zathura/**
 !custom_commands/**
 !cursor/**

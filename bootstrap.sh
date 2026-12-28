@@ -67,6 +67,7 @@ mkdir -p "$HOME/.config"
 # Symlink configuration directories
 CONFIG_DIRS=(
     "nvim"
+    "rex"
     "kitty"
     "tmux"
     "zsh"
