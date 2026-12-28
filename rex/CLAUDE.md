@@ -56,6 +56,10 @@ ajustes de la app ni probar acciones que abren UI. Hay que pedirle al usuario qu
   `rex -C <cliente> actions | grep client.setting.interface.tabs`. Si sale, agregarlo a
   `kitty_look`. Descartado por ahora: un watcher que renombre tabs con el número (tapa el título
   de Claude y es otra pieza que mantener).
+- **Ícono de Claude sin fondo en la tab.** En el hover y la barra de actividad Rex dibuja el ✳
+  de Claude sin fondo, pero en la tab siempre lo dibuja como un cuadrado. Rex 1.0.2 no tiene ajuste
+  para cambiar la forma (solo color y cantidad: `client.setting.interface.tabs.*`). Hoy queda en
+  gris (`tabs.color = never` en `kitty_look`). Al actualizar Rex, revisar si apareció la opción.
 - **Notificaciones duplicadas.** `claude/hooks/kitty-notify.sh` sigue corriendo en Rex. Si Rex
   entiende OSC 99 llegarían dos avisos por evento: en ese caso, que el hook salga cuando
   `TERM_PROGRAM=rex`.
