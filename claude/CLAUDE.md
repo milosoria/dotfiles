@@ -61,6 +61,15 @@ Grep on a common method name is noise; LSP is exact.
 Do NOT use built-in WebSearch or WebFetch for library docs: use the `context7` plugin instead (if installed).
 <!-- /macal-toolkit:search-preferences -->
 
+## Shell (zsh on macOS)
+
+The Bash tool runs **zsh**, not bash. These fail repeatedly, avoid them on the first try:
+
+- **Unquoted variables are not split into words.** `for x in $v` loops once, and `cmd $flags` passes a single argument. Use an array (`a=(x y); for i in "${a[@]}"`), `${=v}` to force splitting, or `while IFS= read -r line` for lines. (`$(cmd)` unquoted does split.)
+- **A glob with no match aborts the command** (`no matches found`). Quote patterns meant for the program (`--include='*.py'`, `'file[0]'`, URLs with `?`); for files that may not exist use `find`, or `setopt null_glob` in a subshell. `*(N)` does not work here.
+- **`timeout` does not exist.** Use the Bash tool's `timeout` parameter, or `perl -e 'alarm shift; exec @ARGV' 5 cmd`.
+- For a script that depends on bash behavior, run it with `bash -c '...'` or a `bash <<'EOF'` heredoc.
+
 <!-- macal-toolkit:python-standards -->
 ## Python Projects
 
