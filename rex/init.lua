@@ -44,6 +44,8 @@ rex.bind(P .. "backspace", "close_pane_or_tab")
 rex.bind(P .. "ctrl+backspace", "close_pane_or_tab")
 
 -- panes
+-- prefix + ! saca el pane a una tab propia (break-pane de tmux)
+rex.bind(P .. "shift+[Digit1]", "pane.move_to_new_tab")
 rex.bind(P .. "m", "pane.zoom")
 rex.bind(P .. "[Equal]", "pane.balance")
 rex.bind(P .. "[BracketLeft]", "pane.copy_mode.enter")
