@@ -26,6 +26,61 @@ log_error() {
     echo -e "${RED}[ERROR]${NC} $1"
 }
 
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
+
+# Lo que falla se anota y se sigue: un paquete roto no puede dejar el Mac a medias
+FAILED=()
+
+try_install() {
+    local name="$1"
+    shift
+    log_info "Installing $name..."
+    if "$@"; then
+        log_success "$name installed"
+    else
+        log_error "$name failed"
+        FAILED+=("$name")
+    fi
+}
+
+# Entradas "formula:comando" (o solo "formula" si se llaman igual). Se salta si el comando
+# ya existe, aunque no lo haya instalado brew.
+install_formulae() {
+    local entry formula cmd
+    for entry in "$@"; do
+        formula="${entry%%:*}"
+        cmd="${entry##*:}"
+        if command -v "$cmd" &> /dev/null || brew list --formula "$formula" &> /dev/null; then
+            log_success "$formula already installed"
+        else
+            try_install "$formula" brew install --formula "$formula"
+        fi
+    done
+}
+
+# Entradas "cask:ruta". Se salta si la ruta ya existe: brew falla si la app se bajó a mano.
+install_casks() {
+    local entry cask path
+    for entry in "$@"; do
+        cask="${entry%%:*}"
+        path="${entry#*:}"
+        if [[ -e "$path" ]] || brew list --cask "$cask" &> /dev/null; then
+            log_success "$cask already installed"
+        else
+            try_install "$cask" brew install --cask "$cask"
+        fi
+    done
+}
+
+clone_if_missing() {
+    local url="$1" dest="$2"
+    if [[ -d "$dest" ]]; then
+        log_success "$(basename "$dest") already installed"
+    else
+        try_install "$(basename "$dest")" git clone --depth 1 "$url" "$dest"
+    fi
+}
+
 # Check if running on macOS
 if [[ "$OSTYPE" != "darwin"* ]]; then
     log_error "This script is designed for macOS only"
@@ -63,7 +118,7 @@ fi
 
 # Update Homebrew
 log_info "Updating Homebrew..."
-brew update
+brew update || log_warning "brew update failed, continuing"
 
 # Install essential CLI tools
 log_info "Installing essential CLI tools..."
@@ -73,26 +128,21 @@ CORE_TOOLS=(
     "git"
     "zsh"
     "tmux"
-    "neovim"
+    "neovim:nvim"
     "fzf"
-    "ripgrep"
+    "ripgrep:rg"
     "fd"
     "bat"
     "eza"
     "zoxide"
     "starship"
     "gh"
+    "lazygit"
+    "jq"
+    "yq"
 )
 
-for tool in "${CORE_TOOLS[@]}"; do
-    if brew list "$tool" &> /dev/null; then
-        log_success "$tool already installed"
-    else
-        log_info "Installing $tool..."
-        brew install "$tool"
-        log_success "$tool installed"
-    fi
-done
+install_formulae "${CORE_TOOLS[@]}"
 
 # Install development tools
 log_info "Installing development tools..."
@@ -100,58 +150,64 @@ log_info "Installing development tools..."
 DEV_TOOLS=(
     "nvm"
     "pnpm"
-    "python@3.11"
+    "python@3.11:python3.11"
     "pyenv"
+    "uv"
     "go"
-    "rustup"
 )
 
-for tool in "${DEV_TOOLS[@]}"; do
-    if brew list "$tool" &> /dev/null; then
-        log_success "$tool already installed"
-    else
-        log_info "Installing $tool..."
-        brew install "$tool"
-        log_success "$tool installed"
-    fi
-done
+install_formulae "${DEV_TOOLS[@]}"
 
 # Install GUI applications via Homebrew Cask
 log_info "Installing GUI applications..."
 
 CASK_APPS=(
-    "rex-app"
-    "kitty"
-    "visual-studio-code"
-    "cursor"
-    "raycast"
-    "iterm2"
-    "zathura"
+    "rex-app:/Applications/Rex.app"
+    "font-hack-nerd-font:$HOME/Library/Fonts/HackNerdFontMono-Regular.ttf"
+    "kitty:/Applications/kitty.app"
+    "cursor:/Applications/Cursor.app"
+    "raycast:/Applications/Raycast.app"
+    "alt-tab:/Applications/AltTab.app"
+    "orbstack:/Applications/OrbStack.app"
+    "karabiner-elements:/Applications/Karabiner-Elements.app"
+    "zulu@17:/Library/Java/JavaVirtualMachines/zulu-17.jdk"
 )
 
-for app in "${CASK_APPS[@]}"; do
-    if brew list --cask "$app" &> /dev/null; then
-        log_success "$app already installed"
-    else
-        log_info "Installing $app..."
-        brew install --cask "$app"
-        log_success "$app installed"
-    fi
-done
+install_casks "${CASK_APPS[@]}"
 
-# Setup Rust
-if command -v rustup &> /dev/null; then
-    log_info "Setting up Rust..."
-    rustup default stable
-    log_success "Rust setup complete"
+# oh-my-zsh y los plugins que carga .zshrc. Con git clone y no con su instalador, que
+# reemplaza ~/.zshrc.
+log_info "Installing oh-my-zsh..."
+OMZ="$HOME/.oh-my-zsh"
+clone_if_missing https://github.com/ohmyzsh/ohmyzsh "$OMZ"
+clone_if_missing https://github.com/jeffreytse/zsh-vi-mode "$OMZ/custom/plugins/zsh-vi-mode"
+clone_if_missing https://github.com/zsh-users/zsh-autosuggestions "$OMZ/custom/plugins/zsh-autosuggestions"
+clone_if_missing https://github.com/zsh-users/zsh-syntax-highlighting "$OMZ/custom/plugins/zsh-syntax-highlighting"
+clone_if_missing https://github.com/agkozak/zsh-z "$OMZ/custom/plugins/zsh-z"
+
+# Claude Code (instalador nativo, queda en ~/.local/bin)
+export PATH="$PATH:$HOME/.local/bin"
+if command -v claude &> /dev/null; then
+    log_success "Claude Code already installed"
+else
+    try_install "claude" bash -c 'set -o pipefail; curl -fsSL https://claude.ai/install.sh | bash'
 fi
 
-# Setup Python
+# Setup Rust. El rustup de brew es keg-only y no queda en el PATH; el oficial usa ~/.cargo/bin,
+# que .zshrc ya agrega.
+if command -v rustup &> /dev/null || [[ -x "$HOME/.cargo/bin/rustup" ]]; then
+    log_success "Rust already installed"
+else
+    try_install "rustup" bash -c 'set -o pipefail; curl -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path'
+fi
+
+# Setup Python (solo si pyenv no tiene ninguna versión, para no cambiar la global)
 if command -v pyenv &> /dev/null; then
-    log_info "Setting up Python with pyenv..."
-    pyenv install 3.11.0 || log_warning "Python 3.11.0 already installed"
-    pyenv global 3.11.0
-    log_success "Python setup complete"
+    if [[ -n "$(pyenv versions --bare)" ]]; then
+        log_success "Python already set up in pyenv"
+    else
+        try_install "python 3.11.0" bash -c 'pyenv install 3.11.0 && pyenv global 3.11.0'
+    fi
 fi
 
 # Setup Node.js (nvm es la fuente de la verdad, no hay node de Homebrew)
@@ -161,33 +217,19 @@ if [ -s "/opt/homebrew/opt/nvm/nvm.sh" ]; then
     mkdir -p "$NVM_DIR"
     . "/opt/homebrew/opt/nvm/nvm.sh"
     if [ ! -f "$NVM_DIR/alias/default" ]; then
-        nvm install --lts
-        nvm alias default "$(nvm current)"
+        install_node() { nvm install --lts && nvm alias default "$(nvm current)"; }
+        try_install "node" install_node
+    else
+        log_success "Node.js $(nvm current) ready"
     fi
-    log_success "Node.js $(nvm current) ready"
 fi
 
-if command -v pnpm &> /dev/null; then
-    log_info "Setting up pnpm..."
-    pnpm setup
-    log_success "pnpm setup complete"
-fi
+# Las configs van al final: bootstrap.sh necesita claude, nvim y node ya instalados
+log_success "Installation complete, applying configs..."
+"$SCRIPT_DIR/bootstrap.sh" || FAILED+=("bootstrap.sh")
 
-# Install Java (Zulu OpenJDK 17)
-if ! brew list --cask zulu17 &> /dev/null; then
-    log_info "Installing Java (Zulu OpenJDK 17)..."
-    brew install --cask zulu17
-    log_success "Java installed"
-else
-    log_success "Java already installed"
+if (( ${#FAILED[@]} )); then
+    log_error "Could not install: ${FAILED[*]}"
+    log_info "Fix them and run this script again, it skips what is already installed"
+    exit 1
 fi
-
-# Setup FZF key bindings
-if command -v fzf &> /dev/null; then
-    log_info "Setting up FZF key bindings..."
-    $(brew --prefix)/opt/fzf/install --all
-    log_success "FZF setup complete"
-fi
-
-log_success "Installation complete! Please run the bootstrap script next."
-log_info "You may need to restart your terminal for some changes to take effect."

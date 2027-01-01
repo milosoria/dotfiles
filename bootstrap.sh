@@ -225,10 +225,14 @@ if command -v nvim &> /dev/null; then
     log_success "Neovim plugins installation initiated"
 fi
 
-# Setup tmux plugin manager
-if [[ ! -d "$HOME/.tmux/plugins/tpm" ]]; then
+# Setup tmux plugin manager, en la ruta que carga tmux.conf
+TMUX_PLUGINS="$HOME/.config/tmux/plugins"
+if [[ ! -x "$TMUX_PLUGINS/tpm/tpm" ]]; then
     log_info "Installing tmux plugin manager..."
-    git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
+    mkdir -p "$TMUX_PLUGINS"
+    # un clone del repo deja estas carpetas vacías, y TPM las da por instaladas
+    find "$TMUX_PLUGINS" -mindepth 1 -maxdepth 1 -type d -empty -delete
+    git clone https://github.com/tmux-plugins/tpm "$TMUX_PLUGINS/tpm"
     log_success "TPM installed"
     log_info "Run 'tmux' and press 'prefix + I' to install tmux plugins"
 fi
@@ -239,3 +243,4 @@ log_info "You may need to:"
 log_info "  1. Update Git user config: git config --global user.name/email"
 log_info "  2. Install tmux plugins: prefix + I in tmux"
 log_info "  3. Setup any API keys or secrets in ~/.config/zsh/.zshsecrets"
+log_info "  4. In Rex, cmd+shift+p > 'Aplicar setup de kitty' (theme, font and keyboard)"
